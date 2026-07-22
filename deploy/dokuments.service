@@ -1,0 +1,19 @@
+# systemd-служба: держит сервер запущенным и перезапускает после сбоя/перезагрузки.
+# Установка:
+#   sudo cp deploy/dokuments.service /etc/systemd/system/
+#   (при необходимости поправьте User и пути под свой сервер)
+#   sudo systemctl daemon-reload && sudo systemctl enable --now dokuments
+[Unit]
+Description=Dokuments — база документов цеха
+After=network.target
+
+[Service]
+User=dokuments
+WorkingDirectory=/opt/dokuments
+EnvironmentFile=/opt/dokuments/.env
+ExecStart=/opt/dokuments/.venv/bin/gunicorn doc_explorer.wsgi:application --bind 0.0.0.0:8000 --workers 3
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,219 @@
+📁 ПОЛНАЯ СТРУКТУРА ПРОЕКТА
+════════════════════════════════════════════════════════════════════════
+
+myproject/
+│
+├── manage.py                          # Главный файл Django
+│
+├── myproject/                         # Главный пакет проекта
+│   ├── __init__.py
+│   ├── settings.py                    # ДОБАВИТЬ: INSTALLED_APPS, MEDIA_URL, MEDIA_ROOT
+│   ├── urls.py                        # ДОБАВИТЬ: path('documents/', include('documents.urls'))
+│   ├── asgi.py
+│   └── wsgi.py
+│
+├── documents/                         # 📚 НАШЕ ПРИЛОЖЕНИЕ
+│   ├── __init__.py
+│   ├── admin.py                       # Регистрация в админ-панели
+│   ├── apps.py                        # Конфигурация приложения
+│   ├── models.py                      # Модель Document
+│   ├── views.py                       # Основная логика (index, view, delete, upload)
+│   ├── urls.py                        # URL маршруты
+│   ├── migrations/
+│   │   ├── __init__.py
+│   │   └── 0001_initial.py            # (создается после makemigrations)
+│   └── templates/
+│       └── documents/
+│           ├── base.html              # Base шаблон (тёмная тема)
+│           └── index.html             # Главная страница со списком
+│
+├── media/                             # 📁 Загруженные документы
+│   └── documents/
+│       ├── contract_2024.pdf
+│       ├── invoice_001.xlsx
+│       └── ...
+│
+├── staticfiles/                       # Собранные статичные файлы
+│
+├── db.sqlite3                         # База данных
+│
+└── requirements.txt                   # (опционально)
+    Django==4.2
+    Pillow==10.0.0
+
+
+════════════════════════════════════════════════════════════════════════
+🔧 УСТАНОВКА ПОШАГОВО
+════════════════════════════════════════════════════════════════════════
+
+1. СКОПИРОВАТЬ ФАЙЛЫ
+   ─────────────────
+   • models.py     → documents/
+   • admin.py      → documents/
+   • apps.py       → documents/
+   • views.py      → documents/
+   • urls.py       → documents/
+   • base.html     → documents/templates/
+   • index.html    → documents/templates/documents/
+   
+   Создать пустые:
+   • documents/__init__.py
+   • documents/migrations/__init__.py
+
+
+2. НАСТРОИТЬ settings.py
+   ─────────────────────
+   INSTALLED_APPS = [
+       ...
+       'documents',
+   ]
+   
+   MEDIA_URL = '/media/'
+   MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+
+3. НАСТРОИТЬ urls.py
+   ──────────────────
+   urlpatterns = [
+       ...
+       path('documents/', include('documents.urls')),
+   ]
+   
+   if settings.DEBUG:
+       urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+4. ЗАПУСТИТЬ МИГРАЦИИ
+   ───────────────────
+   python manage.py makemigrations documents
+   python manage.py migrate
+
+
+5. СОЗДАТЬ СУПЕРПОЛЬЗОВАТЕЛЯ
+   ───────────────────────────
+   python manage.py createsuperuser
+
+
+6. ЗАПУСТИТЬ СЕРВЕР
+   ──────────────────
+   python manage.py runserver
+
+
+7. ОТКРЫТЬ В БРАУЗЕРЕ
+   ────────────────────
+   http://127.0.0.1:8000/documents/
+
+
+════════════════════════════════════════════════════════════════════════
+📋 СОДЕРЖИМОЕ ФАЙЛОВ
+════════════════════════════════════════════════════════════════════════
+
+models.py
+─────────
+• Document — модель для хранения документов
+  - title: CharField (название)
+  - file: FileField (файл)
+  - category: CharField (категория)
+  - created_at: DateTimeField (дата создания)
+  - updated_at: DateTimeField (дата обновления)
+  - user: ForeignKey (владелец)
+
+
+views.py
+────────
+• index(request) — список документов + поиск
+• view_document(request, id) — просмотр PDF
+• delete_document(request, id) — удаление документа
+• upload_document(request) — загрузка нового документа
+
+
+urls.py
+───────
+• '' → index (главная)
+• 'document/<id>/view/' → view_document
+• 'document/<id>/delete/' → delete_document
+• 'upload/' → upload_document
+
+
+admin.py
+────────
+• Регистрация Document в админ-панели
+• Фильтрация по категориям, пользователям, датам
+• Поиск по названию
+
+
+base.html
+─────────
+• Шапка с поиском
+• Навбар с кнопками (Админ, Выйти)
+• Тёмная тема (GitHub style)
+• JavaScript для модального окна загрузки
+
+
+index.html
+──────────
+• Список карточек документов
+• Форма загрузки нового документа
+• Кнопки: Просмотр (синяя) и Удалить (красная)
+• Пустое состояние если нет документов
+
+
+════════════════════════════════════════════════════════════════════════
+🎯 ОСНОВНЫЕ URL'Ы
+════════════════════════════════════════════════════════════════════════
+
+/documents/                     → Главная страница
+/documents/upload/              → Загрузка документа (POST)
+/documents/document/1/view/     → Просмотр документа #1
+/documents/document/1/delete/   → Удаление документа #1
+
+
+════════════════════════════════════════════════════════════════════════
+🎨 ДИЗАЙН
+════════════════════════════════════════════════════════════════════════
+
+Тема: GitHub Dark
+Основные цвета:
+  - Фон: #0d1117
+  - Карточки: #161b22
+  - Текст: #c9d1d9
+  - Синие кнопки: #2f81f7
+  - Красные кнопки: #da3633
+
+Особенности:
+  - Плавные переходы (0.15s)
+  - Теневые эффекты при hover
+  - Адаптивный дизайн
+  - Работает на мобильных
+
+
+════════════════════════════════════════════════════════════════════════
+🔐 БЕЗОПАСНОСТЬ
+════════════════════════════════════════════════════════════════════════
+
+✅ @login_required на всех views
+✅ Пользователь видит только свои документы
+✅ CSRF protection на всех формах
+✅ Подтверждение перед удалением
+✅ Валидация файлов (расширения)
+
+
+════════════════════════════════════════════════════════════════════════
+📞 БЫСТРАЯ ПОМОЩЬ
+════════════════════════════════════════════════════════════════════════
+
+Ошибка 404 на /documents/
+  → Проверь: 'documents' в INSTALLED_APPS
+  → Проверь: urls.py подключен include('documents.urls')
+
+Файлы не загружаются
+  → mkdir media
+  → Проверь MEDIA_ROOT и MEDIA_URL в settings.py
+
+Документы не видны
+  → python manage.py migrate documents
+
+Нет доступа к админ-панели
+  → python manage.py createsuperuser
+
+════════════════════════════════════════════════════════════════════════

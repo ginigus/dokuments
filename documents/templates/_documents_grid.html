@@ -1,0 +1,25 @@
+<div class="doc-grid">
+    {% for doc in documents %}
+    <article class="doc-card">
+        <div class="doc-card-top">
+            <span class="ftype ftype-{{ doc.file_type|lower }}">{{ doc.file_type|upper|default:"ФАЙЛ" }}</span>
+            {% if doc.status == 'archived' %}<span class="badge warn">архив</span>{% endif %}
+        </div>
+        <h3 class="doc-title">{{ doc.title }}</h3>
+        <div class="doc-meta">
+            {% if doc.category %}<span class="tag">{{ doc.category.name }}</span>{% endif %}
+            {% for m in doc.machines.all %}<span class="tag tag-machine">🛠 {{ m.name }}</span>{% endfor %}
+        </div>
+        {% if doc.file %}
+        <div class="doc-actions">
+            <button type="button" class="btn small doc-link" data-url="{{ doc.file.url }}" data-title="{{ doc.title }}" data-type="{{ doc.file_type|lower }}">👁 Просмотр</button>
+            <a class="btn small ghost" href="{{ doc.file.url }}" download>📥</a>
+        </div>
+        {% endif %}
+    </article>
+    {% empty %}
+    <div class="empty">
+        {% if query %}По запросу «{{ query }}» ничего не найдено.{% else %}Документов пока нет.{% endif %}
+    </div>
+    {% endfor %}
+</div>

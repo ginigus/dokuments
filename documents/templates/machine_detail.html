@@ -1,0 +1,24 @@
+{% extends 'documents/base.html' %}
+
+{% block title %}{{ machine.name }} — документы станка{% endblock %}
+
+{% block content %}
+    <a class="back-link" href="{% url 'index' %}">← Все документы</a>
+    <div class="machine-head">
+        <div class="machine-info">
+            <h1>🛠 {{ machine.name }}</h1>
+            <div class="meta">
+                {% if machine.inventory_number %}Инв. номер: <b>{{ machine.inventory_number }}</b><br>{% endif %}
+                {% if machine.location %}Участок: {{ machine.location }}<br>{% endif %}
+                Документов: {{ documents|length }}
+            </div>
+        </div>
+        <div class="qr-box">
+            <img src="{% url 'machine_qr' machine.id %}" alt="QR-код станка {{ machine.name }}">
+            <div class="cap">Наведите камеру телефона</div>
+            <a href="{% url 'machine_qr_print' machine.id %}" target="_blank" class="btn ghost small">🖨 Печать наклейки</a>
+        </div>
+    </div>
+
+    {% include 'documents/_documents_grid.html' %}
+{% endblock %}

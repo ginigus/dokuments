@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}База документов{% endblock %}</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --header-bg: #161b22;
+            --card-bg: #161b22;
+            --input-bg: #0d1117;
+            --border-color: #30363d;
+            --text-main: #c9d1d9;
+            --btn-blue: #2f81f7;
+            --btn-blue-hover: #388bfd;
+            --btn-dark: #21262d;
+            --btn-dark-hover: #30363d;
+            --accent-red: #da3633;
+            --accent-red-hover: #f85149;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        /* Шапка */
+        .navbar {
+            background-color: var(--header-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 0;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 2;
+        }
+
+        .navbar-brand {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 18px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        /* Поиск по центру */
+        .search-form {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .search-input {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 8px 16px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #8b949e;
+        }
+
+        .search-input:focus {
+            border-color: var(--btn-blue);
+            box-shadow: 0 0 0 3px rgba(47, 129, 247, 0.1);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 2;
+        }
+
+        /* Меню категорий (фильтры) */
+        .category-bar {
+            max-width: 1200px;
+            margin: 20px auto 0;
+            padding: 0 24px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .category-pill {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: 0.15s ease-in-out;
+        }
+
+        .category-pill:hover {
+            background-color: var(--btn-dark-hover);
+            border-color: #8b949e;
+            color: #fff;
+        }
+
+        .category-pill.active {
+            background-color: var(--btn-blue);
+            border-color: var(--btn-blue);
+            color: #ffffff;
+        }
+
+        /* Главный контейнер */
+        .main-container {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 24px;
+        }
+
+        /* Кнопки */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: 0.15s ease-in-out;
+        }
+
+        .btn-blue {
+            background-color: var(--btn-blue) !important;
+            color: #ffffff !important;
+            border-color: transparent !important;
+        }
+        .btn-blue:hover {
+            background-color: var(--btn-blue-hover) !important;
+        }
+
+        .btn-dark {
+            background-color: var(--btn-dark) !important;
+            color: var(--text-main) !important;
+            border-color: var(--border-color) !important;
+        }
+        .btn-dark:hover {
+            background-color: var(--btn-dark-hover) !important;
+        }
+
+        .btn-red {
+            background-color: var(--btn-dark) !important;
+            color: var(--accent-red) !important;
+            border-color: var(--border-color) !important;
+        }
+        .btn-red:hover {
+            background-color: var(--accent-red) !important;
+            color: #ffffff !important;
+            border-color: var(--accent-red) !important;
+        }
+
+        /* Панель загрузки в шапке */
+        .panel {
+            position: absolute !important;
+            display: inline-block !important;
+        }
+
+        .panel-body {
+            position: absolute !important;
+            top: 100% !important;
+            left: 0 !important;
+            margin-top: 8px !important;
+            background: var(--header-bg) !important;
+            border: 1px solid var(--border-color) !important;
+            padding: 16px !important;
+            border-radius: 12px !important;
+            width: 300px !important;
+            z-index: 9999 !important;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5) !important;
+            display: none;
+        }
+
+        .panel-body.active {
+            display: block !important;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+        .field label {
+            display: block;
+            font-size: 12px;
+            color: #8b949e;
+            margin-bottom: 4px;
+        }
+        .field input, .field select {
+            width: 100%;
+            padding: 6px 10px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: #fff;
+        }
+
+        .field input:focus, .field select:focus {
+            border-color: var(--btn-blue);
+            outline: none;
+        }
+
+        input[type="file"]::file-selector-button {
+            background-color: var(--btn-dark);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.15s ease-in-out;
+            margin-right: 10px;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background-color: var(--btn-dark-hover);
+            border-color: #8b949e;
+        }
+
+        /* Сетка документов и карточки */
+        .documents-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .doc-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 320px;
+            margin-bottom: 16px;
+        }
+
+        .doc-card:hover {
+            border-color: var(--btn-blue);
+            box-shadow: 0 4px 16px rgba(47, 129, 247, 0.1);
+        }
+
+        .doc-badge-pdf {
+            color: #ff7b72;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .doc-title {
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+            word-break: break-word;
+        }
+
+        .doc-tag {
+            background-color: var(--btn-dark);
+            color: #8b949e;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            width: fit-content;
+        }
+
+        .doc-meta {
+            font-size: 12px;
+            color: #8b949e;
+        }
+
+        .doc-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .doc-delete-form {
+            display: inline;
+            margin: 0;
+            padding: 0;
+        }
+
+        .doc-delete-form button {
+            margin: 0;
+            padding: 6px 16px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8b949e;
+        }
+
+        .empty-state h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: #c9d1d9;
+        }
+
+        /* Модальное окно предпросмотра */
+        dialog#previewModal {
+            width: fit-content;
+            max-width: 90vw;
+            max-height: 90vh;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            background: var(--card-bg);
+            color: var(--text-main);
+            margin: auto;
+        }
+
+        dialog#previewModal::backdrop {
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+        }
+
+        @media (max-width: 768px) {
+            .search-form {
+                display: none;
+            }
+
+            .panel-body {
+                width: 280px;
+            }
+
+            .documents-grid {
+                gap: 12px;
+            }
+
+            .doc-card {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Навбар -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <a href="{% url 'documents:index' %}" class="navbar-brand"> База документов</a>
+                
+                <div class="panel">
+                    <a href="#" class="btn btn-blue upload-panel-btn"> Загрузить документ</a>
+                    <div class="panel-body">
+                        <form method="POST" action="{% url 'documents:upload_document' %}" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="field">
+                                <label for="title">Название</label>
+                                <input type="text" id="title" name="title" required placeholder="Введите название документа">
+                            </div>
+                            <div class="field">
+                                <label for="category">Категория</label>
+                                <select id="category" name="category">
+                                    <option value="другое">Другое</option>
+                                    <option value="договор">Договор</option>
+                                    <option value="счёт">Счёт</option>
+                                    <option value="отчёт">Отчёт</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="file">Файл</label>
+                                <input type="file" id="file" name="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.webp">
+                            </div>
+                            <button type="submit" class="btn btn-blue" style="width: 100%;">Загрузить</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <form action="{% url 'documents:index' %}" method="GET" class="search-form">
+                <input type="text" name="q" value="{{ q|default:'' }}" class="search-input" placeholder="Поиск по названию…">
+            </form>
+
+            <div class="nav-right">
+                <a href="/admin/" class="btn btn-dark" target="_blank"> Админ</a>
+                <form action="/logout/" method="POST" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-dark">Выйти</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- Меню категорий -->
+    <nav class="category-bar">
+        <a href="{% url 'documents:index' %}{% if q %}?q={{ q }}{% endif %}" class="category-pill {% if not request.GET.category %}active{% endif %}">Все</a>
+        <a href="{% url 'documents:index' %}?category=договор{% if q %}&q={{ q }}{% endif %}" class="category-pill {% if request.GET.category == 'договор' %}active{% endif %}">Договоры</a>
+        <a href="{% url 'documents:index' %}?category=счёт{% if q %}&q={{ q }}{% endif %}" class="category-pill {% if request.GET.category == 'счёт' %}active{% endif %}">Счета</a>
+        <a href="{% url 'documents:index' %}?category=отчёт{% if q %}&q={{ q }}{% endif %}" class="category-pill {% if request.GET.category == 'отчёт' %}active{% endif %}">Отчёты</a>
+        <a href="{% url 'documents:index' %}?category=другое{% if q %}&q={{ q }}{% endif %}" class="category-pill {% if request.GET.category == 'другое' %}active{% endif %}">Другое</a>
+    </nav>
+
+    <!-- Основной контент -->
+    <main class="main-container">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Глобальное модальное окно предпросмотра -->
+    <dialog id="previewModal">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; gap: 20px;">
+            <h3 id="previewTitle" style="margin: 0; font-size: 1.1rem; color: #ffffff; overflow: hidden; text-overflow: ellipsis; max-width: 450px;">Название документа</h3>
+            <button type="button" onclick="closePreview()" style="background: none; border: none; font-size: 1.5rem; color: #8b949e; cursor: pointer; line-height: 1; flex-shrink: 0;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#8b949e'">&times;</button>
+        </div>
+        
+        <div id="previewContent" style="text-align: center; overflow: auto; max-height: 75vh;">
+            <!-- Контент подгружается динамически -->
+        </div>
+    </dialog>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadBtn = document.querySelector('.upload-panel-btn');
+            const panelBody = document.querySelector('.panel-body');
+            
+            if (uploadBtn && panelBody) {
+                uploadBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    panelBody.classList.toggle('active');
+                });
+
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('.panel')) {
+                        panelBody.classList.remove('active');
+                    }
+                });
+            }
+
+            // Подтверждение удаления
+            document.querySelectorAll('form.doc-delete-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    if (!confirm('Удалить этот документ?')) {
+                        e.preventDefault();
+                    }
+                });
+            });
+        });
+
+        // Функции предпросмотра документов (доступны глобально)
+        function openPreview(fileUrl, title) {
+            const modal = document.getElementById('previewModal');
+            const titleElem = document.getElementById('previewTitle');
+            const contentElem = document.getElementById('previewContent');
+            
+            titleElem.textContent = title;
+            const absoluteUrl = window.location.origin + fileUrl;
+            
+            // 1. Картинки — строго подстраиваются под свой размер
+            if (fileUrl.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)) {
+                contentElem.innerHTML = `<img src="${fileUrl}" style="max-width: 80vw; max-height: 75vh; width: auto; height: auto; border-radius: 6px; display: block; margin: 0 auto; object-fit: contain;">`;
+            } 
+            // 2. PDF файлы
+            else if (fileUrl.match(/\.pdf$/i)) {
+                contentElem.innerHTML = `<iframe src="${fileUrl}" style="width: 75vw; height: 70vh; max-width: 900px; border: none; border-radius: 6px; display: block; margin: 0 auto;"></iframe>`;
+            } 
+            // 3. Текстовые файлы
+            else if (fileUrl.match(/\.(txt|csv|log|json|xml|html|js|py)$/i)) {
+                contentElem.innerHTML = `<p style="color: #8b949e;">Загрузка текста...</p>`;
+                fetch(fileUrl)
+                    .then(response => response.text())
+                    .then(text => {
+                        contentElem.innerHTML = `<pre style="text-align: left; background: var(--input-bg); color: var(--text-main); padding: 15px; border-radius: 6px; max-height: 70vh; max-width: 75vw; overflow: auto; font-size: 0.9rem; margin: 0;"><code>${escapeHtml(text)}</code></pre>`;
+                    })
+                    .catch(() => {
+                        contentElem.innerHTML = `<p>Не удалось загрузить файл. Вы можете <a href="${fileUrl}" target="_blank" style="color: var(--btn-blue);">скачать его</a>.</p>`;
+                    });
+            } 
+            // 4. Офисные файлы
+            else if (fileUrl.match(/\.(doc|docx|xls|xlsx|ppt|pptx)$/i)) {
+                contentElem.innerHTML = `
+                    <div style="width: 75vw; max-width: 900px;">
+                        <p style="font-size: 0.8rem; color: #8b949e; margin-bottom: 6px;">* Офисные файлы открываются через веб-сервис Microsoft.</p>
+                        <iframe src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(absoluteUrl)}" style="width: 100%; height: 65vh; border: none; border-radius: 6px;"></iframe>
+                    </div>
+                `;
+            } 
+            // 5. Прочее
+            else {
+                contentElem.innerHTML = `
+                    <div style="padding: 30px 20px;">
+                        <p style="margin-bottom: 15px; font-size: 1rem; color: var(--text-main);">Предпросмотр для этого формата не поддерживается.</p>
+                        <a href="${fileUrl}" target="_blank" class="btn btn-blue" style="padding: 8px 16px; text-decoration: none; display: inline-block;">
+                            Скачать файл
+                        </a>
+                    </div>
+                `;
+            }
+            
+            modal.showModal();
+        }
+
+        function closePreview() {
+            document.getElementById('previewModal').close();
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // Закрытие по клику на темную область за пределами модального окна
+        document.getElementById('previewModal').addEventListener('click', (event) => {
+            const rect = event.target.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+                closePreview();
+            }
+        });
+    </script>
+</body>
+</html>

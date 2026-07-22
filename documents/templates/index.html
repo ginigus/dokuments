@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}База документов{% endblock %}
+
+{% block content %}
+
+<!-- Список документов -->
+{% if documents %}
+    <div class="documents-grid">
+        {% for doc in documents %}
+        <div class="doc-card">
+            <span class="doc-badge-pdf">📄 PDF</span>
+            
+            <h3 class="doc-title">{{ doc.title }}</h3>
+            
+            {% if doc.category %}
+            <span class="doc-tag">{{ doc.category.name }}</span>
+            {% endif %}
+            
+            <div class="doc-meta">
+                Загружен: {{ doc.uploaded_at|date:"d.m.Y H:i" }}
+            </div>
+            
+            <div class="doc-actions">
+                <!-- Кнопка вызова модального окна предпросмотра -->
+                <button type="button" 
+                        onclick="openPreview('{{ doc.file.url }}', '{{ doc.title|escapejs }}')" 
+                        class="btn btn-blue">
+                    📖 Просмотр
+                </button>
+                
+                <form method="POST" action="{% url 'documents:delete_document' doc.id %}" class="doc-delete-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-red">
+                        🗑️ Удалить
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h2>📭 Документов нет</h2>
+        <p>Загрузите первый документ, нажав кнопку в шапке сайта</p>
+    </div>
+{% endif %}
+
+<!-- Адаптивное модальное окно по центру -->
+<dialog id="previewModal" style="padding: 20px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); max-width: 92vw; max-height: 92vh; width: auto; background: #1a1d24; color: #e2e8f0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #2d323d; padding-bottom: 10px;">
+        <h3 id="previewTitle" style="margin: 0; font-size: 1.2rem; color: #ffffff;">Название документа</h3>
+        <button type="button" onclick="closePreview()" style="background: none; border: none; font-size: 1.5rem; color: #94a3b8; cursor: pointer; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#94a3b8'">&times;</button>
+    </div>
+    
+    <div id="previewContent" style="text-align: center; display: flex; justify-content: center; align-items: center; overflow: auto; max-height: calc(85vh - 50px);">
+        <!-- Сюда динамически подгружается контент -->
+    </div>
+</dialog>
+
+<style>
+/* Затемнение и размытие фона за модальным окном */
+dialog#previewModal::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+}
+</style>
+
+<script>
+function openPreview(fileUrl, title) {
+    const modal = document.getElementById('previewModal');
+    const titleElem = document.getElementById('previewTitle');
+    const contentElem = document.getElementById('previewContent');
+    
+    titleElem.textContent = title;
+    const absoluteUrl = window.location.origin + fileUrl;
+    
+    // 1. Картинки (адаптируются под размер экрана, сохраняя пропорции)
+    if (fileUrl.match(/\.(jpg|jpeg|png|gif|webp|svg)$/i)) {
+        contentElem.innerHTML = `<img src="${fileUrl}" style="max-width: 80vw; max-height: 75vh; width: auto; height: auto; border-radius: 6px; object-fit: contain; display: block;">`;
+    } 
+    // 2. PDF файлы
+    else if (fileUrl.match(/\.pdf$/i)) {
+        contentElem.innerHTML = `<iframe src="${fileUrl}" style="width: 80vw; height: 75vh; max-width: 1000px; border: none; border-radius: 6px;"></iframe>`;
+    } 
+    // 3. Текстовые файлы
+    else if (fileUrl.match(/\.(txt|csv|log|json|xml|html|js|py)$/i)) {
+        contentElem.innerHTML = `<p style="color: #94a3b8;">Загрузка текста...</p>`;
+        fetch(fileUrl)
+            .then(response => response.text())
+            .then(text => {
+                contentElem.innerHTML = `<pre style="text-align: left; background: #111318; color: #e2e8f0; padding: 15px; border-radius: 6px; max-height: 75vh; max-width: 80vw; overflow: auto; font-size: 0.9rem; margin: 0;"><code>${escapeHtml(text)}</code></pre>`;
+            })
+            .catch(() => {
+                contentElem.innerHTML = `<p>Не удалось загрузить файл. Вы можете <a href="${fileUrl}" target="_blank" style="color: #60a5fa;">скачать его</a>.</p>`;
+            });
+    } 
+    // 4. Офисные файлы
+    else if (fileUrl.match(/\.(doc|docx|xls|xlsx|ppt|pptx)$/i)) {
+        contentElem.innerHTML = `
+            <div style="width: 80vw; max-width: 1000px;">
+                <p style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 8px;">* Офисные файлы открываются через веб-сервис Microsoft (требуется интернет).</p>
+                <iframe src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(absoluteUrl)}" style="width: 100%; height: 70vh; border: none; border-radius: 6px;"></iframe>
+            </div>
+        `;
+    } 
+    // 5. Все остальные файлы
+    else {
+        contentElem.innerHTML = `
+            <div style="padding: 40px 20px;">
+                <p style="margin-bottom: 15px; font-size: 1.1rem; color: #e2e8f0;">Предпросмотр для этого формата файлов не поддерживается браузером.</p>
+                <a href="${fileUrl}" target="_blank" class="btn btn-blue" style="padding: 10px 20px; text-decoration: none; display: inline-block;">
+                    Скачать / Открыть файл
+                </a>
+            </div>
+        `;
+    }
+    
+    modal.showModal();
+}
+
+function closePreview() {
+    const modal = document.getElementById('previewModal');
+    modal.close();
+}
+
+function escapeHtml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Закрытие модального окна по клику на темную область вокруг него
+document.getElementById('previewModal').addEventListener('click', (event) => {
+    const rect = event.target.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+        closePreview();
+    }
+});
+</script>
+
+{% endblock %}
